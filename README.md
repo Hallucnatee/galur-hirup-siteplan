@@ -43,9 +43,17 @@ Tools: Blender, SketchUp, and Claude.
 
 This is a studio project. Building setbacks and the river setback are studio decisions, not the result of a check against local regulations.
 
+## License
+
+- **Code** (`index.html`, `css/`, `js/`): [MIT](LICENSE).
+- **Design, 3D models, floor plans, maps, site data, and images** (`model/`, `denah/`, `data/`, `img/`): [CC BY 4.0](LICENSE-CC-BY-4.0.txt). You may share and adapt them, including commercially, as long as you credit "Galur Hirup by Faisal Riza Ramadhan" with a link to this repository and note any changes.
+- **Not covered by either license:** the profile photo (`img/profil.webp`) and personal details, such as the name and bio on the About page.
+
+The third-party material below keeps its own licenses.
+
 ## Third-party material
 
 - [three.js](https://threejs.org), MIT License (`js/three/LICENSE.txt`)
 - Figtree and Philosopher fonts, SIL Open Font License (`font/alur-OFL.txt`)
 - meshoptimizer decoder, MIT License
-- Buildings around the site: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL
+- Buildings around the site (`model/konteks.gltf.json`): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL
