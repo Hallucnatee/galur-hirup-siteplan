@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galur Hirup</title>
+<meta name="description" content="Interactive portfolio for Galur Hirup, a 37.95 ha housing site plan with 505 houses: a live 3D site model, furnished house models, facilities, infrastructure maps, and renders.">
+<meta property="og:title" content="Galur Hirup"><meta property="og:description" content="Interactive portfolio for Galur Hirup, a 37.95 ha housing site plan with 505 houses: a live 3D site model, furnished house models, facilities, infrastructure maps, and renders."><meta property="og:type" content="website"><meta property="og:url" content="https://hallucnatee.github.io/galur-hirup-siteplan/"><meta property="og:image" content="https://hallucnatee.github.io/galur-hirup-siteplan/img/r_pusat.webp"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo.png"><link rel="stylesheet" href="css/gaya.css">
+<script>{let m;try{m=localStorage.getItem('mode')}catch{}const r=document.documentElement;if(m=='dark'||m=='light')r.dataset.mode=m;const t=m||r.dataset.theme;r.classList.toggle('malam',t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches)}</script>
+<script type="importmap">{"imports":{"three":"./js/three/three.module.min.js","three/addons/":"./js/three/addons/"}}</script>
+</head><body>
+<div class="latar">
+  <div class="tapak"><div id="panggung"><canvas id="kanvas" tabindex="0" aria-label="3D model of the Galur Hirup site. Click a house to see its data."></canvas><div class="pin"></div></div></div>
+  <div class="interior"><div id="lihat"><canvas id="kanvasRumah" tabindex="0" aria-label="3D building model. Drag to rotate."></canvas><p id="pesan" role="status"></p></div><div class="render"></div></div>
+  <div class="foto"></div>
+</div>
+<main id="isi"></main>
+<p id="muat" role="status"><span>Loading the site model</span><progress max="1" value="0"></progress></p>
+<dialog id="layar" aria-label="Large image"><button class="utama">Close</button><div class="gulirBesar" tabindex="0"><img alt=""></div><p></p></dialog>
+<script type="module" src="js/utama.js"></script>
+</body></html>

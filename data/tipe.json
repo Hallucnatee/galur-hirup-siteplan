@@ -1,0 +1,178 @@
+{
+ "T1": {
+  "nama": "Type 1",
+  "lantai": 2,
+  "kavling": "20 × 30 m",
+  "tapak": "18 × 11.7 m",
+  "jumlah": 80,
+  "Couple": 62,
+  "Hook": 18,
+  "ruang": "5 bedrooms, staff bedroom, study",
+  "letak": "Around the center and along H1"
+ },
+ "T2": {
+  "nama": "Type 2",
+  "lantai": 2,
+  "kavling": "16 × 24 m",
+  "tapak": "15 × 9 m",
+  "jumlah": 169,
+  "Couple": 132,
+  "Hook": 37,
+  "ruang": "4 bedrooms",
+  "letak": "Second ring, between the center and the site edge"
+ },
+ "T3": {
+  "nama": "Type 3",
+  "lantai": 1,
+  "kavling": "12 × 18 m",
+  "tapak": "12 × 12.5 m",
+  "jumlah": 256,
+  "Couple": 172,
+  "Hook": 84,
+  "ruang": "3 bedrooms",
+  "letak": "Site edge, on H3 roads"
+ },
+ "interior": {
+  "T1_Couple": {
+   "glb": "model/t1_couple.gltf.json",
+   "ruang": "denah/ruang_T1_couple.json",
+   "denah": "denah/denah_T1_couple_{unit}_lt{lantai}.svg",
+   "luas": "±272 m²",
+   "catatan": "Floor area ±272 m², not including the carport, terraces, and balconies.",
+   "isi": "5 bedrooms, staff bedroom, study, 6 bathrooms",
+   "x": -9,
+   "tinggi": {
+    "1": 1.0,
+    "2": 4.35
+   },
+   "potong": "t1c_boneka_lt",
+   "foto": {
+    "Foyer & Living Room": "t1c_ruang_tamu",
+    "Family Room": "t1c_keluarga",
+    "Dining Room": "t1c_makan_dapur",
+    "Kitchen": "t1c_makan_dapur",
+    "Guest Bedroom": "t1c_kamar_tamu",
+    "Primary Bedroom": "t1c_kamar_utama",
+    "Primary Bathroom": "t1c_km_utama",
+    "Upper Family Room": "t1c_keluarga_atas",
+    "Children's Bedroom 2": "t1c_kamar_anak2",
+    "Children's Bedroom 3": "t1c_kamar_anak3"
+   }
+  },
+  "T1_Hook": {
+   "glb": "model/t1_hook.gltf.json",
+   "ruang": "denah/ruang_T1_hook.json",
+   "denah": "denah/denah_T1_hook_{unit}_lt{lantai}.svg",
+   "luas": "±266 m²",
+   "catatan": "Floor area ±266 m², not including the carport, terraces, and balconies.",
+   "isi": "5 bedrooms, staff bedroom, study, 6 bathrooms",
+   "x": 0,
+   "tinggi": {
+    "1": 1.0,
+    "2": 4.35
+   },
+   "potong": "t1h_boneka_lt",
+   "foto": {
+    "Foyer & Living Room": "t1h_ruang_tamu",
+    "Family Room": "t1h_keluarga",
+    "Dining Room": "t1h_makan_dapur",
+    "Kitchen": "t1h_makan_dapur",
+    "Guest Bedroom": "t1h_kamar_tamu",
+    "Primary Bedroom": "t1h_kamar_utama",
+    "Primary Bathroom": "t1h_km_utama",
+    "Upper Family Room": "t1h_keluarga_atas",
+    "Children's Bedroom 2": "t1h_kamar_anak2",
+    "Children's Bedroom 3": "t1h_kamar_anak3"
+   }
+  },
+  "T2_Couple": {
+   "glb": "model/t2_couple.gltf.json",
+   "ruang": "denah/ruang_T2_couple.json",
+   "denah": "denah/denah_T2_couple_{unit}_lt{lantai}.svg",
+   "luas": "±174 m²",
+   "catatan": "Floor area ±174 m², not including the carport, terraces, and balconies.",
+   "isi": "4 bedrooms, 3 bathrooms",
+   "x": -7.5,
+   "tinggi": {
+    "1": 0.9,
+    "2": 4.1
+   },
+   "potong": "t2c_boneka_lt",
+   "foto": {
+    "Family Room": "t2c_keluarga",
+    "Dining Room": "t2c_makan_dapur",
+    "Kitchen & Laundry": "t2c_dapur",
+    "Primary Bedroom": "t2c_kamar_utama",
+    "Primary Bathroom": "t2c_km_utama",
+    "Children's Bedroom 1": "t2c_kamar_anak1",
+    "Reading Nook": "t2c_ruang_baca"
+   }
+  },
+  "T2_Hook": {
+   "glb": "model/t2_hook.gltf.json",
+   "ruang": "denah/ruang_T2_hook.json",
+   "denah": "denah/denah_T2_hook_{unit}_lt{lantai}.svg",
+   "luas": "±160 m²",
+   "catatan": "Floor area ±160 m², not including the carport, terraces, and balconies.",
+   "isi": "4 bedrooms, 3 bathrooms",
+   "x": 0,
+   "tinggi": {
+    "1": 0.9,
+    "2": 4.1
+   },
+   "potong": "t2h_boneka_lt",
+   "foto": {
+    "Family Room": "t2h_keluarga",
+    "Dining Room": "t2h_makan_dapur",
+    "Guest Bedroom": "t2h_kamar_tamu",
+    "Primary Bedroom": "t2h_kamar_utama",
+    "Primary Bathroom": "t2h_km_utama",
+    "Children's Bedroom 1": "t2h_kamar_anak1",
+    "Children's Bedroom 2": "t2h_kamar_anak2",
+    "Reading Nook": "t2h_ruang_baca"
+   }
+  },
+  "T3_Couple": {
+   "glb": "model/t3_couple.gltf.json",
+   "ruang": "denah/ruang_T3_couple.json",
+   "denah": "denah/denah_T3_couple_{unit}_lt{lantai}.svg",
+   "luas": "±97 m²",
+   "catatan": "Floor area ±97 m², not including the carport and terrace.",
+   "isi": "3 bedrooms, 2 bathrooms",
+   "x": -6,
+   "tinggi": {
+    "1": 0.9
+   },
+   "potong": "t3c_boneka_lt",
+   "foto": {
+    "Living & Family Room": "t3c_tamu_keluarga",
+    "Kitchen & Dining Room": "t3c_makan_dapur",
+    "Primary Bedroom": "t3c_kamar_utama",
+    "Primary Bathroom": "t3c_km_utama",
+    "Children's Bedroom 1": "t3c_kamar_anak1",
+    "Children's Bedroom 2": "t3c_kamar_anak2"
+   }
+  },
+  "T3_Hook": {
+   "glb": "model/t3_hook.gltf.json",
+   "ruang": "denah/ruang_T3_hook.json",
+   "denah": "denah/denah_T3_hook_{unit}_lt{lantai}.svg",
+   "luas": "±87 m²",
+   "catatan": "Floor area ±87 m², not including the carport and terrace.",
+   "isi": "3 bedrooms, 2 bathrooms",
+   "x": 0,
+   "tinggi": {
+    "1": 0.9
+   },
+   "potong": "t3h_boneka_lt",
+   "foto": {
+    "Living & Family Room": "t3h_tamu_keluarga",
+    "Kitchen & Dining Room": "t3h_makan_dapur",
+    "Primary Bedroom": "t3h_kamar_utama",
+    "Primary Bathroom": "t3h_km_utama",
+    "Children's Bedroom 1": "t3h_kamar_anak1",
+    "Children's Bedroom 2": "t3h_kamar_anak2"
+   }
+  }
+ }
+}
