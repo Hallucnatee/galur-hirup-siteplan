@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galur Hirup v2, rendered site map</title>
+<meta name="description" content="A realistic rendered map of a whole housing estate, seen from above at an angle. Drag to move, scroll or pinch to zoom, switch between day and night, and click any house, mosque, hall, shop, court or playground to see its details. Works like a satellite map viewer or a deep-zoom image.">
+<link rel="icon" href="../img/logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Philosopher;src:url(font/philosopher.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Figtree;src:url(font/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--ink:#12284a;--glass:#ffffffd9;--soft:#12284a14;--on:#12284a;--onink:#fff;--bg:#4b5f35;--blue:#2f5fae}
+:root.night{color-scheme:dark;--ink:#f1f6ff;--glass:#0c1c3ee0;--soft:#ffffff1f;--on:#fff;--onink:#12284a;--bg:#0a120f;--blue:#9cc4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.45 Figtree,system-ui,sans-serif;transition:background .6s}
+button{font:inherit;font-weight:600;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#map{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map:focus-visible{outline-offset:-3px}
+#map.hit{cursor:pointer}#map.drag{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass{position:absolute;background:var(--glass);box-shadow:0 10px 34px #0a162c4d;backdrop-filter:blur(14px);border-radius:20px}
+.bar{top:16px;right:16px;display:flex;padding:4px}
+.bar button{min-height:44px;padding:0 18px;border-radius:16px}
+.bar [aria-pressed=true]{background:var(--on);color:var(--onink)}
+.zoom{right:16px;bottom:72px;display:grid;padding:4px}.zoom button{width:44px;height:44px;border-radius:16px;font-size:22px;line-height:1}
+.zoom button:hover,.x:hover{background:var(--soft)}
+#card{left:16px;bottom:16px;width:min(320px,calc(100% - 92px));padding:16px 18px}
+h1,h2{font:700 24px/1.1 Philosopher,Georgia,serif;margin:0;text-wrap:balance}
+p{margin:6px 0 0}a{color:inherit;font-weight:650;text-underline-offset:3px}.credit a{font-weight:inherit}.credit{font-size:13px;opacity:.8}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}dt{opacity:.75}dd{margin:0;font-weight:650;text-align:right}
+.x{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:16px;font-size:20px}
+#card.item h2{padding-right:40px}
+[hidden],dl:empty{display:none!important}
+@media(max-width:560px){.bar{top:12px;right:12px}.zoom{right:12px}#card{left:12px;bottom:12px;padding:14px 16px}h1,h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" tabindex="0" role="application" aria-label="Rendered map of the estate. Arrow keys move, plus and minus zoom."><canvas id="c"></canvas></div>
+<div class="glass bar" role="group" aria-label="Time of day"><button id="day" aria-pressed="true">Day</button><button id="night" aria-pressed="false">Night</button></div>
+<div class="glass zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
+<section class="glass" id="card" aria-live="polite">
+  <div id="intro"><h1>Galur Hirup</h1><p>Drag to move and scroll or pinch to zoom. Click a house or facility for details.</p><p><a href="../">See inside the houses in version 1</a></p><p class="credit">Surroundings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p></div>
+  <div id="info" hidden><button class="x" id="close" aria-label="Close">×</button><h2 id="name"></h2><p id="sub"></p><dl id="facts"></dl></div>
+</section>
+<script type="module">
+const {w:W,h:H,t:T,max:MAX,full}=await fetch('map.json').then(r=>r.json()); // tingkat 0 = resolusi penuh, tiap tingkat setengahnya
+const FULL=new Set(full),$=i=>document.getElementById(i),map=$('map'),cv=$('c'),g=cv.getContext('2d',{alpha:true}),root=document.documentElement;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches,CAP=coarse?14:40;
+let vw=0,vh=0,dpr=1,s=1,x=0,y=0,night=false,mixv=0,items=[],over=null,sel=null,anim=0,tick=0;
+const cache={day:new Map,night:new Map};
+
+const minS=()=>Math.min(Math.max(vw/W,vh/H),vw/(W*.82)),maxS=()=>Math.max(minS()*2,1.25);
+const hold=(p,v,m)=>m<=v?(v-m)/2:Math.min(0,Math.max(v-m,p));
+function clamp(){s=Math.min(maxS(),Math.max(minS(),s));x=hold(x,vw,W*s);y=hold(y,vh,H*s)}
+
+function need(key,id){const c=cache[key];let e=c.get(id);
+  if(!e){const im=new Image;e={im,ok:false,u:0};c.set(id,e);im.decoding='async';im.src=`tiles/${key}/${id}.webp`;
+    im.decode().then(()=>{e.ok=true;draw()},()=>{if(im.complete&&im.naturalWidth){e.ok=true;draw()}else c.delete(id)})}
+  e.u=++tick;return e}
+function seen(k){const t=T*2**k;return[Math.max(0,Math.floor(-x/s/t)),Math.min(Math.ceil(W/t)-1,Math.floor((vw-x)/s/t)),Math.max(0,Math.floor(-y/s/t)),Math.min(Math.ceil(H/t)-1,Math.floor((vh-y)/s/t))]}
+function paint(key,a){if(a<=0)return;const c=cache[key],lv=Math.min(MAX,Math.max(0,Math.floor(Math.log2(1/(s*dpr))+.35)));
+  for(let j=0;j<Math.ceil(H/T/2**MAX);j++)for(let i=0;i<Math.ceil(W/T/2**MAX);i++)need(key,`${MAX}_${i}_${j}`);
+  if(lv<MAX){const[a0,a1,b0,b1]=seen(lv);for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)lv||FULL.has(i+'_'+j)?need(key,`${lv}_${i}_${j}`):need(key,`1_${i>>1}_${j>>1}`)}
+  g.globalAlpha=a;
+  for(let k=MAX;k>=lv;k--){const t=T*2**k,[a0,a1,b0,b1]=seen(k);for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){const e=c.get(`${k}_${i}_${j}`);if(!e?.ok)continue;
+    const l=Math.round((x+i*t*s)*dpr),u=Math.round((y+j*t*s)*dpr),r=Math.round((x+Math.min(W,(i+1)*t)*s)*dpr),b=Math.round((y+Math.min(H,(j+1)*t)*s)*dpr);g.drawImage(e.im,l,u,r-l,b-u)}}
+  g.globalAlpha=1;
+  if(c.size>CAP){const o=[...c].filter(([id])=>+id.split('_')[0]<MAX).sort((p,q)=>p[1].u-q[1].u);for(const[id,e]of o.slice(0,c.size-CAP))if(e.u<tick-CAP)c.delete(id)}}
+function shape(it,fill,line,w){g.beginPath();for(const[u,v]of it.p)g.lineTo((x+u*W*s)*dpr,(y+v*H*s)*dpr);g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=line;g.lineWidth=w*dpr;g.lineJoin='round';g.stroke()}
+let queued=false;
+function draw(){if(!vw)return;clamp();if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
+  if(mixv<1)paint('day',1);paint('night',mixv);
+  if(H*s<vh-1){const f=.05*H*s*dpr,c=getComputedStyle(document.body).backgroundColor;for(const[a,b]of[[y*dpr,1],[(y+H*s)*dpr,-1]]){const q=g.createLinearGradient(0,a,0,a+f*b);q.addColorStop(0,c);q.addColorStop(1,c.replace('rgb(','rgba(').replace(')',',0)'));g.fillStyle=q;g.fillRect(0,Math.min(a,a+f*b)-1,cv.width,f+2)}}
+  if(over&&over!==sel)shape(over,'#ffffff24','#ffffffb8',2);if(sel)shape(sel,'#ffffff1f','#fff',3)})}
+
+function zoomAt(f,cx,cy){const o=s;s=Math.min(maxS(),Math.max(minS(),s*f));x=cx-(cx-x)*s/o;y=cy-(cy-y)*s/o;draw()}
+function glide(ts,cx,cy){cancelAnimationFrame(anim);const a=[s,(vw/2-x)/s,(vh/2-y)/s],t0=performance.now(),d=calm?1:750;
+  const step=t=>{const q=Math.min(1,Math.max(0,(t-t0)/d)),e=1-(1-q)**3;s=a[0]*(ts/a[0])**e;const px=a[1]+(cx-a[1])*e,py=a[2]+(cy-a[2])*e;x=vw/2-px*s;y=vh/2-py*s;draw();if(q<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step)}
+
+const inside=(p,u,v)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>v)!==(e>v)&&u<(d-a)*(v-b)/(e-b)+a)c=!c}return c};
+const pick=(px,py)=>{const u=(px-x)/s/W,v=(py-y)/s/H;for(let i=items.length-1;i>=0;i--)if(inside(items[i].p,u,v))return items[i];return null};
+const near=(px,py,r)=>{let b=null;for(const it of items){let u=0,v=0;for(const q of it.p){u+=q[0]/it.p.length;v+=q[1]/it.p.length}const d=Math.hypot(x+u*W*s-px,y+v*H*s-py);if(d<r){r=d;b=it}}return b}; // jari: ambil yang terdekat
+function hover(it){if(it===over)return;over=it;map.classList.toggle('hit',!!it);draw()}
+function choose(it,move){sel=it;$('info').hidden=!it;$('intro').hidden=!!it;$('card').classList.toggle('item',!!it);draw();if(!it)return;
+  $('name').textContent=it.n;$('sub').textContent=it.d||'';
+  $('facts').replaceChildren(...(it.f||[]).flatMap(([k,v])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;return[a,b]}));
+  if(move){const xs=it.p.map(q=>q[0]*W),ys=it.p.map(q=>q[1]*H),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    glide(Math.max(minS(),Math.min(.8,Math.min(vw/(x1-x0),vh/(y1-y0))*.42)),(x0+x1)/2,(y0+y1)/2)}}
+
+const ptr=new Map;let moved=0,pinch=0;
+const at=e=>{const r=map.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+map.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);if(!ptr.size)moved=0;ptr.set(e.pointerId,at(e));map.setPointerCapture(e.pointerId);if(ptr.size>1)moved=99;pinch=0});
+map.addEventListener('pointermove',e=>{const p=at(e);
+  if(!ptr.has(e.pointerId)){if(e.pointerType==='mouse')hover(pick(...p));return}
+  const o=ptr.get(e.pointerId);ptr.set(e.pointerId,p);
+  if(ptr.size===1){moved+=Math.hypot(p[0]-o[0],p[1]-o[1]);if(moved>5){map.classList.add('drag');x+=p[0]-o[0];y+=p[1]-o[1];draw()}}
+  else{const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);x+=(p[0]-o[0])/2;y+=(p[1]-o[1])/2;if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d}});
+const up=e=>{if(!ptr.delete(e.pointerId))return;pinch=0;map.classList.remove('drag');if(e.type==='pointerup'&&moved<=(e.pointerType==='mouse'?5:10)&&!ptr.size)choose(pick(...at(e))||(e.pointerType==='mouse'?null:near(...at(e),20)),true)};
+map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);map.addEventListener('pointerleave',()=>hover(null));
+map.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)),...at(e))},{passive:false});
+map.addEventListener('keydown',e=>{const k={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]}[e.key];
+  if(k){x+=k[0];y+=k[1];draw()}else if(e.key==='+'||e.key==='=')zoomAt(1.4,vw/2,vh/2);else if(e.key==='-')zoomAt(1/1.4,vw/2,vh/2);else if(e.key==='Escape')choose(null);else return;e.preventDefault()});
+const mid=f=>glide(Math.min(maxS(),Math.max(minS(),s*f)),(vw/2-x)/s,(vh/2-y)/s);
+$('in').onclick=()=>mid(2);$('out').onclick=()=>mid(.5);$('close').onclick=()=>choose(null);
+let fade=0;
+function mode(n){night=n;root.classList.toggle('night',n);$('day').setAttribute('aria-pressed',!n);$('night').setAttribute('aria-pressed',n);cancelAnimationFrame(fade);
+  const a=mixv,t0=performance.now(),step=t=>{const q=calm?1:Math.min(1,Math.max(0,(t-t0)/600));mixv=a+((n?1:0)-a)*q;draw();if(q<1)fade=requestAnimationFrame(step)};
+  const c=cache[n?'night':'day'];need(n?'night':'day',`${MAX}_0_0`).im.decode().catch(()=>{}).then(()=>{if(night===n)fade=requestAnimationFrame(step)})}
+$('day').onclick=()=>mode(false);$('night').onclick=()=>mode(true);
+
+let first=true;
+new ResizeObserver(()=>{const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;const cx=(vw/2-x)/s,cy=(vh/2-y)/s;vw=w;vh=h;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  if(first){first=false;s=minS();x=(w-W*s)/2;y=(h-H*s)/2}else{x=w/2-cx*s;y=h/2-cy*s}draw()}).observe(map);
+fetch('items.json').then(r=>r.json()).then(d=>{items=d;draw()}).catch(()=>{});
+</script>
+</body>
+</html>
