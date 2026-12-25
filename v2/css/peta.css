@@ -1,7 +1,0 @@
-/* v2: tiga kanvas bertumpuk menggantikan satu kanvas 3D (render, air, penyorot) */
-#panggung canvas{position:absolute;inset:0;width:100%;height:100%}
-.petaRender,.petaAir{pointer-events:none}
-#kanvas.bebasGerak{cursor:grab}#kanvas.bebasGerak.seret{cursor:grabbing!important}
-#kanvas{user-select:none;-webkit-user-select:none}
-#panggung .pin button::after{height:calc(8px + var(--naik,0px))}
-html.kunci{scrollbar-gutter:auto}
