@@ -192,6 +192,7 @@ export async function buatTapak({kanvas,wadah,maju,data}){
 
   // ---------- kamera ----------
   const C=new OrbitControls(cam,kanvas);C.enableDamping=!tenang;C.dampingFactor=.09;C.maxPolarAngle=1.42;C.minDistance=22;C.maxDistance=1500;C.zoomToCursor=true;C.screenSpacePanning=false;C.enabled=false;
+  kanvas.style.touchAction='pan-y';   // OrbitControls memasang "none", padahal di luar mode jelajah usapan harus menggulir halaman
   C.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};C.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
   const rig={x:0,y:0,z:0,d:1000,a:0,e:.6,ox:0,oy:0},pegas=buatPegas(rig),{tuju,diam:diamkan}=pegas;
   let terbang=false,tempo=1700,ikut=null,butuh=2,bebas=false,lebar=1,tinggi=1;

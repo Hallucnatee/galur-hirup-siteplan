@@ -47,7 +47,7 @@ catch(e){console.error(e);muat.firstElementChild.textContent='The 3D model could
 // ---------- kamera: satu bingkai per bagian; di antaranya kamera mengikuti gulir ----------
 const bagian=$$('.gulung section',isi).map(e=>({e,k:e.dataset.k})),B=k=>bagian.find(b=>b.k==k);
 const kiri=()=>sempit()?{ox:0,oy:-.17}:{ox:.13,oy:-.03},kanan=()=>sempit()?{ox:0,oy:-.17}:{ox:-.13,oy:-.03},pusat=data.fasilitas[0];
-const contoh=data.kavling.filter(k=>k.t=='T2'&&k.v=='Couple').map(k=>data.inst[k.i]).sort((a,b)=>Math.hypot(a[1]-60,a[3]-60)-Math.hypot(b[1]-60,b[3]-60))[0];
+const contoh=data.kavling.filter(k=>k.t=='T1'&&k.v=='Couple').map(k=>data.inst[k.i]).sort((a,b)=>Math.hypot(a[1]-60,a[3]-60)-Math.hypot(b[1]-60,b[3]-60))[0];
 // menyusuri sungai dari utara ke hilir; arah kamera memakai garis singgung yang panjang supaya beloknya halus
 const sungai=ALIR[0],titik=u=>{const f=Math.max(0,Math.min(1,u))*(sungai.length-1),i=Math.min(sungai.length-2,Math.floor(f)),t=f-i,a=sungai[i],b=sungai[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
 const susur=p=>{const u=.13+p*.55,a=titik(u-.09),b=titik(u+.11),c=titik(u+.02);return{x:c[0],y:3,z:c[1],d:150,a:Math.atan2(a[0]-b[0],a[1]-b[1]),e:17*DER,ox:sempit()?0:-.13,oy:sempit()?-.1:.02}};
@@ -113,7 +113,7 @@ $$('a',nav).forEach(a=>a.onclick=e=>{e.preventDefault();ke(a.dataset.k)});q('.at
 // ---------- rumah dan fasilitas: satu penampil 3D dipakai bergantian ----------
 let V=null,vGagal=false;const render=layarRender($('.render')),ruangRumah={};
 function penampil(){if(V||vGagal)return V;try{V=buatRumah({kanvas:$('#kanvasRumah'),wadah:lihat,aset:T?.aset||{},pesan:x=>$('#pesan').textContent=x,pilihGedung:i=>{if(punya=='places')bukaFasilitas(sf.id,i)}});V.malam(gelap())}catch(e){console.error(e);vGagal=true;for(const n in RUANG)RUANG[n].segar()}return V}
-const st={t:'T2',v:'Couple',u:'AB',l:3,lot:null},sf={id:'PUSAT',g:-1,l:1};
+const st={t:'T1',v:'Couple',u:'AB',l:3,lot:null},sf={id:'PUSAT',g:-1,l:1};
 const LAPIS=t=>tipe[t].lantai>1?[[3,'Exterior'],[2,'Upper'],[1,'Ground']]:[[3,'Exterior'],[1,'Ground']];
 const inn=()=>tipe.interior[st.t+'_'+st.v],UNIT={Couple:[['AB','Pair'],['A','Unit A'],['B','Unit B']],Hook:[['Kanan','Right-hand'],['Kiri','Left-hand']]};
 const RUANG={
