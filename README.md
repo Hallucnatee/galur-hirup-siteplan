@@ -10,6 +10,7 @@ An interactive portfolio for Galur Hirup, a 37.95 ha housing site plan with 505 
 
 - A live 3D model of the whole site. Click any house to see its lot data.
 - Six furnished house models and 24 facility models, each with a 3D view, floor plan, and room renders.
+- 3D site plans, seen from above, of the town center, three subcenters, and ten neighborhoods. Click a building to open its model.
 - Road, drainage, clean water, and wastewater network maps.
 - A render gallery, with day and night modes.
 

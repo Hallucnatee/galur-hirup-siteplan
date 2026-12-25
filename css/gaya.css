@@ -56,8 +56,8 @@ button,.dok a,.ket{font-weight:600}
 .bebas .gulung{visibility:hidden}.kembali{position:fixed;right:32px;bottom:32px;padding:12px 22px;font-size:15px;border-radius:99px}
 /* tombol di atas model, denah, dan keterangan render */
 .pil{border-radius:20px;padding:5px;transition:opacity .24s}.pil .segmen{background:none;padding:0}.pil .segmen button{flex:none;padding:7px 14px;white-space:nowrap}
-.pucuk{position:absolute;top:22px;left:32px;right:32px;display:flex;justify-content:center;gap:8px;z-index:2}.zum button{width:32px;padding:7px 0!important}:not([data-v="3d"])>.tahan .zum,.tapakLokasi .pucuk{display:none}
-.papan{position:absolute;left:358px;right:268px;top:86px;bottom:112px;padding:10px;border-radius:24px;display:none}[data-v=plan] .papan{display:grid;grid-template-rows:minmax(0,1fr)}.tapakLokasi .papan{right:32px;top:32px}
+.pucuk{position:absolute;top:22px;left:32px;right:32px;display:flex;justify-content:center;gap:8px;z-index:2}.zum button{width:32px;padding:7px 0!important}:not([data-v="3d"])>.tahan .zum{display:none}
+.papan{position:absolute;left:358px;right:268px;top:86px;bottom:112px;padding:10px;border-radius:24px;display:none}[data-v=plan] .papan{display:grid;grid-template-rows:minmax(0,1fr)}.tapakLokasi .papan{right:32px}
 .kertas{background:#fff;border-radius:15px;overflow:hidden;padding:8px;isolation:isolate}.kertas svg{display:block;width:100%;height:100%}.kertas p{padding:20px;color:#12284a}
 .kertas .bisa{cursor:pointer}.kertas g.ruang>rect{transition:fill .3s,stroke .3s}.kertas g.ruang.pilih>rect{fill:#cfe1fb;stroke:#2f5fae;stroke-width:9;paint-order:stroke}.kertas g.bangunan.bisa{transition:opacity .3s}.kertas g.bangunan.bisa:hover{opacity:.7}.kertas .bisa:focus-visible{outline:3px solid #2f5fae;outline-offset:2px}
 .perbesar{position:absolute;right:20px;bottom:20px;padding:7px 15px;border-radius:99px;background:var(--utama);color:var(--pada);font-size:13px}
@@ -82,6 +82,7 @@ button,.dok a,.ket{font-weight:600}
 /* gambar besar */
 dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0a1733;color:#f1f6ff}dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}.gulirBesar{overflow:auto;display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}.gulirBesar.besar{place-items:start;grid-template-rows:auto}dialog img{max-height:100%;object-fit:contain;cursor:zoom-in}dialog .besar img{max-width:none;max-height:none;width:max(2000px,100vw);cursor:zoom-out}dialog img.kertasnya{background:#fff;width:100%;height:100%}dialog .besar img.kertasnya{height:auto}dialog p{padding:12px 18px;font-size:14px}dialog>.utama{position:absolute;right:18px;top:18px;z-index:2;background:#fff;color:#12284a}.malam dialog img.balik{filter:invert(1) hue-rotate(180deg)}
 .malam .petaJar img{filter:invert(1) hue-rotate(180deg) brightness(.92)}
+.nama button{margin:0;padding:4px 11px;transition:opacity .25s,visibility .25s,background .2s}.nama button::after{display:none}.nama .pilih,.nama button:hover{background:var(--utama)!important;color:var(--pada)!important;z-index:2}
 @media(max-width:1239px) and (min-width:761px){.pil .segmen button{padding-inline:10px}.zum{display:none}}
 @media(max-width:760px){.tahan{padding:14px 14px 84px}h1.logo{width:min(78vw,46svh);top:2.5vh}.lembar{width:100%;padding:14px 16px;gap:8px}
  .dok{bottom:14px}.dok a{height:44px;padding:0 14px}.dok i,.mode{height:44px}.mode{width:44px}.segmen button{padding:9px 4px}.pil .segmen button{padding:8px 11px}

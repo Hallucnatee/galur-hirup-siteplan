@@ -77,7 +77,7 @@ const RATA=.86,S={theme:[{}],spine:[{AIR:.95},0,.94],water:[{AIR:.9},0,.8],parks
   land:[{T1:.85,T2:.85,T3:.85,H1:.9,H2:.9,H3:.9,RTH:.95,AIR:.95,SP:.95,PL:.95},0,.9],end:[{}]},DERAS={overview:.55,theme:1,spine:1,water:1,parks:.7,center:.4,about:.6,end:.8};
 let layar=1,punya='';  // punya: bagian yang sedang memakai penampil 3D
 const ukur=()=>{layar=q('.tahan').offsetHeight;for(const b of bagian){const r=b.e.getBoundingClientRect();b.a=Math.max(0,r.top+scrollY);b.z=b.a+r.height-layar}
-  const h=lihat.clientHeight||layar;lihat.dataset.bebas=sempit()?`150 0 ${Math.round(h*.44)} 0`:punya=='places'?'84 250 130 330':`84 150 130 ${Math.round(Math.min(300,innerWidth*.2))}`};
+  const h=lihat.clientHeight||layar;lihat.dataset.bebas=sempit()?punya=='places'&&gedung()?.tapak?`76 0 ${Math.round(h*.49)} 0`:`150 0 ${Math.round(h*.44)} 0`:punya=='places'?`84 ${gedung()?.tapak?40:250} 130 345`:`84 150 130 ${Math.round(Math.min(300,innerWidth*.2))}`};
 const letak=()=>{const y=scrollY;let i=0;while(i<bagian.length-1&&y>=bagian[i+1].a)i++;const b=bagian[i],n=bagian[i+1];return{i,t:n&&y>b.z?(y-b.z)/(n.a-b.z):0,p:Math.min(.9999,Math.max(0,(y-b.a)/Math.max(1,b.z-b.a)))}};
 
 // ---------- warna tema, aliran sungai, dan nama tempat ----------
@@ -112,7 +112,7 @@ $$('a',nav).forEach(a=>a.onclick=e=>{e.preventDefault();ke(a.dataset.k)});q('.at
 
 // ---------- rumah dan fasilitas: satu penampil 3D dipakai bergantian ----------
 let V=null,vGagal=false;const render=layarRender($('.render')),ruangRumah={};
-function penampil(){if(V||vGagal)return V;try{V=buatRumah({kanvas:$('#kanvasRumah'),wadah:lihat,aset:T?.aset||{},pesan:x=>$('#pesan').textContent=x});V.malam(gelap())}catch(e){console.error(e);vGagal=true;for(const n in RUANG)RUANG[n].segar()}return V}
+function penampil(){if(V||vGagal)return V;try{V=buatRumah({kanvas:$('#kanvasRumah'),wadah:lihat,aset:T?.aset||{},pesan:x=>$('#pesan').textContent=x,pilihGedung:i=>{if(punya=='places')bukaFasilitas(sf.id,i)}});V.malam(gelap())}catch(e){console.error(e);vGagal=true;for(const n in RUANG)RUANG[n].segar()}return V}
 const st={t:'T2',v:'Couple',u:'AB',l:3,lot:null},sf={id:'PUSAT',g:-1,l:1};
 const LAPIS=t=>tipe[t].lantai>1?[[3,'Exterior'],[2,'Upper'],[1,'Ground']]:[[3,'Exterior'],[1,'Ground']];
 const inn=()=>tipe.interior[st.t+'_'+st.v],UNIT={Couple:[['AB','Pair'],['A','Unit A'],['B','Unit B']],Hook:[['Kanan','Right-hand'],['Kiri','Left-hand']]};
@@ -135,19 +135,20 @@ function aturRumah(t,v,u,lot=null){const ganti=v!=st.v;Object.assign(st,{t,v,lot
 $$('[data-g=tipe] button',isi).forEach(b=>b.onclick=()=>aturRumah(b.dataset.v,st.v));$$('[data-g=varian] button',isi).forEach(b=>b.onclick=()=>aturRumah(st.t,b.dataset.v));
 
 const tingkat=id=>id=='PUSAT'?'P':id.startsWith('SP')?'S':'L',gedung=()=>lokasi(sf.id).bangunan[sf.g];
-// bangunan pembuka tiap lokasi: yang punya atap untuk dibuka; atapnya langsung terbuka, sama seperti denah 3D rumah
-const awalF=id=>{const b=lokasi(id).bangunan,i=b.findIndex(x=>x.m?.atap);return i<0?Math.min(1,b.length-1):i};
+// tiap lokasi dibuka dari site plan 3D: semua bangunannya terlihat dari atas dengan atap terbuka, lalu bisa dipilih satu per satu
+const awalF=()=>0;for(const L of fasilitas.lokasi)L.bangunan[0].m={f:`model/situs_${L.id}.gltf.json`,lantai:Math.max(...L.bangunan.map(b=>b.m?.lantai||1)),atap:1,situs:1};
+let situsnya;const situs=async id=>{const s=(await(situsnya??=json('data/situs.json').catch(e=>{situsnya=null;throw e})))[id],L=lokasi(id);for(const t of s.item){const i=L.bangunan.findIndex(b=>b.kode?.includes(t.kode));t.i=i<0?null:i;t.n=i<0?'':L.bangunan[i].n}return s};
 const luasRuang={};const ruangF=(G,l)=>luasRuang[G.p+l]??=ambilTeks(G.denah[l-1].f).then(t=>{const a=new Map(),d=new DOMParser().parseFromString(t,'image/svg+xml');for(const g of d.querySelectorAll('g.ruang')){const n=g.dataset.ruang;if(!n)continue;const x=a.get(n)||{n,m:0,c:0,k:fasilitas.ruang[G.p]?.[l]?.find(r=>r.n==n)?.k};x.m+=+g.dataset.luas||0;x.c++;a.set(n,x)}return[...a.values()]}).catch(e=>{delete luasRuang[G.p+l];throw e});
 function bukaFasilitas(id,g=awalF(id)){const L=lokasi(id),G=L.bangunan[g],p=sec('places'),k=tingkat(id),lain=id!=sf.id||sf.g<0;Object.assign(sf,{id,g,l:G.m?.atap?1:3});
   tekan($('[data-g=tingkat]',p),k);const seb=fasilitas.lokasi.filter(x=>tingkat(x.id)==k),lk=$('[data-g=lokasi]',p);lk.hidden=seb.length<2;
   lk.replaceChildren(...seb.map(x=>{const b=el('button',{onclick:()=>bukaFasilitas(x.id),'aria-label':x.n},String(+x.id.slice(2)||''));b.dataset.v=x.id;return b}));tekan(lk,id);
   const D=$('.gedung',p);if(lain){D.replaceChildren(...L.bangunan.map((b,i)=>{const e=el('button',{onclick:()=>bukaFasilitas(id,i)},b.n,el('small',{},`${angka(b.luas)} m²${b.jumlah>1?` × ${b.jumlah}`:''}`));e.dataset.v=i;return e}));D.scrollTop=D.scrollLeft=0}tekan(D,g);
-  $('.info',p).textContent=G.tapak?`${L.n}. Select a building on the plan to look inside it.`:rapat(G.ket||'');$('.info',p).hidden=!G.tapak&&!G.ket;
-  RUANG.places.pasang({kunci:id+g,n:`${G.n}, ${L.n}`,ada3d:!!G.m&&!vGagal,lapis:!G.m?[]:G.m.lantai==2?[[3,'Exterior'],[2,'Upper'],[1,'Ground']]:G.m.atap?[[3,'Exterior'],[1,'Roof off']]:[],
+  $('.info',p).textContent=G.tapak?`${L.n}, seen from above. Click any building to look inside it.`:rapat(G.ket||'');$('.info',p).hidden=!G.tapak&&!G.ket;
+  RUANG.places.pasang({kunci:id+g,n:`${G.n}, ${L.n}`,ada3d:!!G.m&&!vGagal,lapis:!G.m?[]:G.m.lantai==2?[[3,G.tapak?'Roofs on':'Exterior'],[2,'Upper'],[1,'Ground']]:G.m.atap?[[3,G.tapak?'Roofs on':'Exterior'],[1,G.tapak?'Roofs off':'Roof off']]:[],
     tapak:G.tapak?kode=>{const i=L.bangunan.findIndex(x=>x.kode?.includes(kode));return i<0?null:{n:L.bangunan[i].n,f:()=>bukaFasilitas(id,i)}}:null,denah:Object.fromEntries(G.denah.map((d,i)=>[i+1,d.f])),
     ruang:l=>ruangF(G,l),foto:(l,r)=>{const f=fasilitas.foto[G.p]?.[l]?.[r];return f?`fr_${G.p}_lt${l}_${f}`:null},luar:null,potong:l=>`fp_${G.p}_${l}`,atas:!fasilitas.ruang[G.p],satu:G.denah.length<2?G.n.toLowerCase().replace('jami mosque','Jami Mosque'):null},sf.l);
-  if(punya=='places')muatFas()}
-function muatFas(){const G=gedung();if(!G.m||!V)return;V.atur(sf.l,'Kanan');if(V.tampil()!=G.m.f||V.minta!=G.m.f){V.minta=G.m.f;V.muatFas(G.m.f)}}
+  if(punya=='places'){ukur();muatFas()}}
+function muatFas(){const G=gedung();if(!G.m||!V)return;V.atur(sf.l,'Kanan');if(V.tampil()!=G.m.f||V.minta!=G.m.f){V.minta=G.m.f;if(G.m.situs)situs(sf.id).then(s=>{if(V.minta==G.m.f)V.muatFas(G.m.f,s)}).catch(e=>{console.error(e);V.minta='';$('#pesan').textContent='The 3D site plan could not load. The 2D plan still works.'});else V.muatFas(G.m.f)}}
 $$('[data-g=tingkat] button',isi).forEach(b=>b.onclick=()=>bukaFasilitas(fasilitas.lokasi.find(x=>tingkat(x.id)==b.dataset.v).id));
 // penampil berpindah tangan saat bagiannya mendekat
 function pakai(k){if(punya==k)return;punya=k;ukur();if(!penampil())return;if(k=='inside')V.minta='',muatRumah();else muatFas()}

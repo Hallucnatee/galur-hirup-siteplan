@@ -16,12 +16,12 @@ export function layarRender(wadah){let kini='',no=0;
    tapak(kode) untuk denah lokasi yang bangunannya bisa diklik, ada3d, satu (nama bila hanya selantai) */
 export function buatRuang({sec,latar,render,saatLapis,saatRuang,saatUnit,saatZum}){
   const q=s=>$(s,sec),rak=q('.rak'),kertas=q('.kertas'),S={v:'3d',l:3,r:null};let D=null,aktif=false,no=0,kunciRak='',kunciDenah='';
-  const rupa=()=>D?.tapak?'plan':S.v=='3d'&&!D?.ada3d?'plan':S.v,lantai=()=>S.l==3?1:S.l;
+  const rupa=()=>D?.tapak?(S.v=='plan'||!D.ada3d?'plan':'3d'):S.v=='3d'&&!D?.ada3d?'plan':S.v,lantai=()=>S.l==3||D?.tapak?1:S.l;
   const nama=l=>D.satu?`the ${D.satu}`:`the ${LT[l]}`;
   // urutan render untuk tombol kiri dan kanan
   async function deret(){const a=D.luar?[[3,null,D.luar[0]]]:[];for(const l of Object.keys(D.denah).map(Number))for(const r of await D.ruang(l)){const f=D.foto(l,r.n);if(f&&!a.some(x=>x[2]==f))a.push([l,r.n,f])}return a}
   async function segar(){if(!D)return;const saya=++no,d=D,v=rupa(),l=lantai();sec.dataset.v=v;sec.classList.toggle('tapakLokasi',!!D.tapak);if(aktif)latar.dataset.v=v;
-    tekan(q('.rupa'),v);tekan(q('.lapis'),S.l==3&&(v=='plan'||v=='render'&&!D.luar)?l:S.l);tekan(q('.unit'),D.u);q('.rupa [data-v="3d"]').hidden=!D.ada3d;
+    tekan(q('.rupa'),v);tekan(q('.lapis'),S.l==3&&(v=='plan'||v=='render'&&!D.luar)?l:S.l);tekan(q('.unit'),D.u);q('.rupa [data-v="3d"]').hidden=!D.ada3d;q('.rupa [data-v=render]').hidden=!!D.tapak;q('.rupa [data-v=plan]').textContent=D.tapak?'2D plan':'Floor plan';q('.lapis').hidden=D.lapis.length<2||!!D.tapak&&v=='plan';
     let daftar;try{daftar=D.tapak?[]:await d.ruang(l)}catch(e){console.error(e);daftar=[]}if(saya!=no)return;
     const kr=d.kunci+l;if(kr!=kunciRak){kunciRak=kr;rak.replaceChildren(...daftar.map(r=>{const b=el('button',{onclick:()=>pilih(r.n)},(r.c>1?`${r.n} × ${r.c}`:r.n).replace(/ (\d)$/,'\u00a0$1'),...(r.m?[el('small',{},`${angka(r.m,1)} m²`)]:[]));b.dataset.v=r.n;return b}));rak.scrollTop=rak.scrollLeft=0}
     tekan(rak,S.r);
