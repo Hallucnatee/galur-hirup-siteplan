@@ -4,7 +4,7 @@ import {buatTapak,WARNA} from './tapak.js';
 import {buatRumah} from './rumah.js';
 import {pasangAliran} from './aliran.js';
 import {buatRuang,layarRender,ambilTeks,HTML} from './ruang.js';
-import {el,$,$$,akar,mGelap,gelap,json,angka,rapat,seg,tekan,tenang,sempit,DER,lensa,besar,layarBuka} from './alat.js';
+import {el,$,$$,akar,gelap,json,angka,rapat,seg,tekan,tenang,sempit,DER,lensa,besar,layarBuka} from './alat.js';
 import {W,BAB,LAHAN,GALERI,JARINGAN,ORANG,KULIAH,BIO,PROFIL,KONTAK,PROSES,STATUS,RUMIJA,RAPI,DOK,INDUK} from './isi.js';
 
 const isi=$('#isi'),latar=$('.latar'),panggung=$('#panggung'),kanvas=$('#kanvas'),lihat=$('#lihat'),foto=$('.foto');
@@ -201,8 +201,7 @@ let hv=0;kanvas.addEventListener('pointermove',e=>{if(!T||e.pointerType!='mouse'
 // ---------- siang dan malam: satu tombol untuk seluruh halaman dan semua model ----------
 function tema(){const m=gelap();akar.classList.toggle('malam',m);$$('.mode',isi).forEach(b=>b.setAttribute('aria-checked',m));T?.malam(m);V?.malam(m);aliran?.malam(m);for(const i of F)if(i.dataset.foto)i.src=urlFoto(i.dataset.foto);
   $$('.film img',isi).forEach((x,n)=>x.src=`img/r_${GALERI[n][0]}${m?'_m':''}_k.webp`);for(const n in RUANG)RUANG[n].segar()}
-for(const b of $$('.mode',isi))b.onclick=()=>{const m=gelap()?'light':'dark',ubah=()=>{akar.dataset.mode=m;tema()};try{localStorage.setItem('mode',m)}catch{}if(document.startViewTransition&&!tenang)document.startViewTransition(ubah);else ubah()};
-mGelap.addEventListener('change',tema);new MutationObserver(tema).observe(akar,{attributes:true,attributeFilter:['data-theme']});
+for(const b of $$('.mode',isi))b.onclick=()=>{const m=gelap()?'light':'dark',ubah=()=>{akar.dataset.mode=m;tema()};try{sessionStorage.setItem('mode',m)}catch{}if(document.startViewTransition&&!tenang)document.startViewTransition(ubah);else ubah()};
 
 // ---------- mulai ----------
 history.scrollRestoration='manual';const segarkan=()=>{ukur();kini='';gulir()};ukur();tema();

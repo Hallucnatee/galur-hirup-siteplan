@@ -8,7 +8,8 @@ export const sempit=()=>innerWidth<=760,angka=(n,d=0)=>n.toLocaleString('en-US',
 export const rapat=t=>t.replace(/(\d) (m²?|ha|bedrooms)(?=\W|$)/g,'$1\u00a0$2');
 export const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
 export const akar=document.documentElement,mGelap=matchMedia('(prefers-color-scheme:dark)');
-export const gelap=()=>{const t=akar.dataset.mode||akar.dataset.theme;return t?t=='dark':mGelap.matches};
+// halaman selalu dibuka Day, apa pun tema perangkatnya; Night hanya lewat tombol dan bertahan selama tab itu terbuka
+export const gelap=()=>akar.dataset.mode=='dark';
 export const seg=(k,arr,label,kelas='')=>`<div class="segmen ${kelas}" data-g="${k}" role="group" aria-label="${label}">${arr.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('')}</div>`;
 export const tekan=(wadah,v)=>{let p;for(const b of wadah.querySelectorAll('[data-v]')){const y=b.dataset.v==String(v);b.setAttribute('aria-pressed',y);if(y)p=b}
   // daftar yang bisa digeser: pilihan yang aktif selalu terlihat
