@@ -42,7 +42,8 @@ export function bahanUtama(tapak=false){
       totalEmissiveRadiance+=nyala*diffuseColor.rgb*(sorot*vec3(.62,.5,.34)*(.55+.45*smoothstep(26.,2.,vDunia.y))+emas*vec3(1.1,.85,.45));
       #ifdef TAPAK
         vec3 cahaya=texture2D(uCahaya,vDunia.xz/${LUAS}.0+.5).rgb;
-        totalEmissiveRadiance+=smoothstep(.25,.95,uMalam)*diffuseColor.rgb*cahaya*(1.-smoothstep(3.5,9.5,vDunia.y))*1.55;
+        vec3 tanah=max(diffuseColor.rgb,vec3(.125,.12,.112)*step(-.1,vDunia.y)*step(vDunia.y,.3));   // aspal gelap tetap terlihat di bawah lampu
+        totalEmissiveRadiance+=smoothstep(.25,.95,uMalam)*tanah*cahaya*(1.-smoothstep(3.5,9.5,vDunia.y))*1.55;
       #endif`).replace('#include <opaque_fragment>',`
       #ifdef TAPAK
       if(uRedup>0.){                                       // tapak memucat seperti maket kertas, supaya lapisan berwarna terbaca
@@ -174,7 +175,7 @@ export async function buatTapak({kanvas,wadah,maju,data}){
 
   // cahaya malam: tiap lampu, teras rumah, dan fasilitas punya pendar dan genangan terang
   {const NY=data.nyala,titik=[],sumber=[],HANGAT='255,205,140',PUTIH='255,222,176';
-    const sifat=nm=>nm=='LAMP_STREET_7M'?[3.4,14,.62,PUTIH]:nm=='LAMP_MEDIAN_9M'?[3.8,16,.6,PUTIH]:nm=='LAMP_GARDEN'?[1.7,7,.6,HANGAT]:nm.startsWith('HOUSE')?[.95,5.5,.34,HANGAT]:nm.startsWith('GARDEN')?[.7,3.6,.34,HANGAT]:[1.7,9,.62,HANGAT];
+    const sifat=nm=>nm=='LAMP_STREET_7M'?[3.4,16,.62,PUTIH]:nm=='LAMP_MEDIAN_9M'?[3.8,21,.6,PUTIH]:nm=='LAMP_GARDEN'?[1.7,7,.6,HANGAT]:nm.startsWith('HOUSE')?[.95,5.5,.34,HANGAT]:nm.startsWith('GARDEN')?[.7,3.6,.34,HANGAT]:[1.7,9,.62,HANGAT];
     for(const k in kel){const nm=data.aset[k],L=NY.aset[nm];if(!L)continue;const[b,r,a,w]=sifat(nm);for(const i of kel[k]){matriks(data.inst[i]);for(const l of L){P.set(...l).applyMatrix4(M);titik.push([P.x,P.y,P.z,b]);sumber.push([P.x,P.z,r,a,w])}}}
     for(const[x,y,z]of NY.taman||[]){titik.push([x,y,z,.7]);sumber.push([x,z,3.6,.34,HANGAT])}
     for(const[x,y,z,r]of NY.tetap){titik.push([x,y,z,r>10?2.6:1.1]);sumber.push([x,z,r*1.3,.5,HANGAT])}
